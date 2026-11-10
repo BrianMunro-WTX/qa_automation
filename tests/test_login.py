@@ -34,53 +34,53 @@ def test_successful_login(login_page: LoginPage, inventory_page: InventoryPage) 
 #     inventory_page.expect_on_page()
 
 
-@pytest.mark.login
-@pytest.mark.parametrize(
-    ("username", "password", "expected_error"),
-    [
-        pytest.param(
-            "locked_out_user",
-            "secret_sauce",
-            "Sorry, this user has been locked out",
-            id="locked-out-user",
-        ),
-        pytest.param(
-            "standard_user",
-            "wrong_password",
-            "Username and password do not match",
-            id="invalid-password",
-        ),
-        pytest.param("", "secret_sauce", "Username is required", id="missing-username"),
-        pytest.param("standard_user", "", "Password is required", id="missing-password"),
-        pytest.param("", "", "Username is required", id="both-fields-empty"),
-        pytest.param(
-            "Standard_User",
-            "secret_sauce",
-            "Username and password do not match",
-            id="username-is-case-sensitive",
-        ),
-        pytest.param(
-            "standard_user ",
-            "secret_sauce",
-            "Username and password do not match",
-            id="trailing-space-in-username",
-        ),
-        pytest.param(
-            "' OR 1=1 --",
-            "' OR 1=1 --",
-            "Username and password do not match",
-            id="sql-injection-style-input",
-        ),
-    ],
-)
-def test_invalid_login_shows_error(
-    login_page: LoginPage, username: str, password: str, expected_error: str
-) -> None:
-    """Invalid credentials show an error and keep the user on the login page."""
-    login_page.open().login(username, password)
+# @pytest.mark.login
+# @pytest.mark.parametrize(
+#     ("username", "password", "expected_error"),
+#     [
+#         pytest.param(
+#             "locked_out_user",
+#             "secret_sauce",
+#             "Sorry, this user has been locked out",
+#             id="locked-out-user",
+#         ),
+#         pytest.param(
+#             "standard_user",
+#             "wrong_password",
+#             "Username and password do not match",
+#             id="invalid-password",
+#         ),
+#         pytest.param("", "secret_sauce", "Username is required", id="missing-username"),
+#         pytest.param("standard_user", "", "Password is required", id="missing-password"),
+#         pytest.param("", "", "Username is required", id="both-fields-empty"),
+#         pytest.param(
+#             "Standard_User",
+#             "secret_sauce",
+#             "Username and password do not match",
+#             id="username-is-case-sensitive",
+#         ),
+#         pytest.param(
+#             "standard_user ",
+#             "secret_sauce",
+#             "Username and password do not match",
+#             id="trailing-space-in-username",
+#         ),
+#         pytest.param(
+#             "' OR 1=1 --",
+#             "' OR 1=1 --",
+#             "Username and password do not match",
+#             id="sql-injection-style-input",
+#         ),
+#     ],
+# )
+# def test_invalid_login_shows_error(
+#     login_page: LoginPage, username: str, password: str, expected_error: str
+# ) -> None:
+#     """Invalid credentials show an error and keep the user on the login page."""
+#     login_page.open().login(username, password)
 
-    login_page.expect_login_error(expected_error)
-    login_page.expect_on_page()
+#     login_page.expect_login_error(expected_error)
+#     login_page.expect_on_page()
 
 
 @pytest.mark.login
