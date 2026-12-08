@@ -55,3 +55,7 @@ class BasePage:
     def expect_visible(self, locator: str) -> None:
         """Assert that an element is visible."""
         expect(self.page.locator(locator)).to_be_visible()
+
+    def expect_not_visible(self, locator: str) -> None:
+        """Assert that an element is hidden or absent from the page."""
+        expect(self.page.locator(locator)).not_to_be_visible()
