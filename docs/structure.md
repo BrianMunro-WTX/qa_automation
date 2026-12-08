@@ -8,42 +8,48 @@ This document explains how the repository is organized and why.
 qa_automation/
 ├── .github/workflows/     # Continuous integration configuration
 ├── docs/                  # Documentation for learners
-├── pages/                 # Page Object Models (POM)
-├── tests/                 # pytest test cases and fixtures
-├── utils/                 # Shared helpers and configuration
+├── testing/               # Test root: everything the test author owns
+│   ├── constitution.md    # Rules for humans and AI agents working here
+│   ├── pytest.ini         # pytest settings
+│   ├── pages/             # Page Object Models (POM)
+│   ├── specs/             # Test specifications (TEMPLATE.md + one spec per component)
+│   └── tests/             # pytest test cases, fixtures and requirements.txt
 ├── .gitignore             # Files and folders ignored by git
-├── pytest.ini             # pytest settings
+├── AGENTS.md              # Working agreement for AI agents
 └── README.md              # Project overview
 ```
 
-## `pages/` — Page Object Models
+All tests are run from inside `testing/`.
 
-Each file represents one page of the application under test.
+## `testing/constitution.md`
 
-- `base_page.py` contains methods shared by all pages (e.g., `goto`, `fill`, `click`).
-- `login_page.py` contains selectors and actions specific to the login page.
-- `inventory_page.py` contains selectors and actions specific to the inventory page.
+The eleven rules every contributor follows, including AI agents. Rule 1 limits changes to files under `testing/`, rule 2 requires the Page Object Model for all tests, rule 3 keeps intent in specs and plumbing in Python, rule 4 requires every scenario to run on Chromium, Firefox and WebKit, and rule 10 says rules should be enforced by checks rather than review alone.
 
-By keeping locators in one place, tests stay clean and UI changes only require updates in one location.
+## `testing/specs/` — Test specifications
 
-## `tests/` — Test cases
+- `TEMPLATE.md` is the structure every spec follows.
+- Each spec (`<component>-test-spec.md`) defines invariants (`INV-<AREA>-NNN`) and test scenarios (`SPEC-<AREA>-NNN`).
+- Specs state intent and pass/fail criteria only. They contain no selectors, retries or timeouts.
 
-- `conftest.py` defines pytest fixtures, such as ready-to-use page objects.
-- `test_login.py` and `test_inventory.py` contain the actual test cases.
+## `testing/tests/` — Test cases
+
+- Each scenario is implemented by one pytest function named after its ID, e.g. `test_SPEC_LOGIN_001`.
+- `conftest.py` (when added) defines fixtures and hooks that enforce the constitution.
 - `requirements.txt` lists the Python dependencies.
 
-## `utils/` — Shared helpers
+## `testing/pages/` — Page Object Models
 
-- `config.py` reads environment variables and provides default values.
+Each file represents one page of the application under test and keeps its locators and actions in one place, so UI changes only require updates there.
 
-## `pytest.ini`
+## `testing/pytest.ini`
 
 Centralizes pytest options so every run uses the same defaults:
 
-- Verbose output (`-v`)
-- Default browser (`chromium`)
+- Verbose output (`-v`) and strict markers (`--strict-markers`)
+- All three browsers (`chromium`, `firefox`, `webkit`)
 - Base URL for the demo site
 - Tracing and screenshots on failure
+- The `gate_nonblocking` marker for known defects (constitution rule 9)
 
 ## Why Page Object Model?
 

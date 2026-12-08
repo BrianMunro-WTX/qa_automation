@@ -1,7 +1,9 @@
 # Basic pytest-playwright Test Examples
 
 Simple, self-contained test scripts for learning pytest-playwright basics.
-Copy any example into a file in `tests/` (e.g., `tests/test_example.py`) and run it.
+Copy any example into a file in `testing/tests/` (e.g., `testing/tests/test_example.py`), then run it from the `testing/` folder.
+
+These examples are for learning Playwright syntax only. Tests you keep in this repo must trace to a spec scenario (see [testing/constitution.md](../testing/constitution.md)).
 
 These examples use the demo site [https://www.saucedemo.com](https://www.saucedemo.com),
 which requires no account setup and is built for test automation practice.
@@ -9,6 +11,7 @@ which requires no account setup and is built for test automation practice.
 **Run commands:**
 
 ```bash
+cd testing
 pytest tests/test_example.py            # run headless
 pytest tests/test_example.py --headed   # watch the browser
 pytest -k test_navigation --headed      # run a single test

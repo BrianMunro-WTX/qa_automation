@@ -1,13 +1,14 @@
 # QA Automation with Python, pytest & Playwright
 
-A teaching repository for test automation using the **Page Object Model (POM)** pattern with **Python**, **pytest**, and **Playwright**.
+A teaching repository for **spec-driven test automation with AI**. Tests are driven by written specs, governed by a constitution, and built with **Python**, **pytest**, and **Playwright** using the **Page Object Model (POM)** pattern.
 
 ## What you will learn
 
-- How to structure a Python test automation project.
-- How to write pytest test cases.
-- How to use Playwright for browser automation.
-- How to apply the Page Object Model pattern to keep tests maintainable.
+- How to write a test spec (invariants and scenarios) before writing any test code.
+- How to trace every test back to a spec scenario and invariant.
+- How to work with an AI agent that follows a constitution and spec template.
+- How to turn written rules into automated checks (`conftest.py` hooks, pytest options, CI).
+- How to write pytest tests with Playwright and keep them maintainable with the Page Object Model.
 
 ## Tech stack
 
@@ -18,31 +19,41 @@ A teaching repository for test automation using the **Page Object Model (POM)** 
 
 ## Project structure
 
+All test code, specs and rules live under `testing/`.
+
 ```
 qa_automation/
 ├── .github/
 │   └── workflows/
-│       └── ci.yml           # GitHub Actions CI workflow
+│       └── ci.yml                # GitHub Actions CI workflow
 ├── docs/
-│   └── structure.md         # Project structure explained
-├── pages/
-│   ├── __init__.py
-│   ├── base_page.py         # Shared page actions and helpers
-│   ├── login_page.py        # Page Object for the login page
-│   └── inventory_page.py    # Page Object for the inventory page
-├── tests/
-│   ├── __init__.py
-│   ├── conftest.py          # pytest fixtures
-│   ├── requirements.txt     # Python dependencies
-│   ├── test_login.py        # Login tests
-│   └── test_inventory.py    # Inventory tests
-├── utils/
-│   ├── __init__.py
-│   └── config.py            # Configuration helpers
+│   ├── basic_test_examples.md    # Simple pytest-playwright examples
+│   ├── class_exercises.md        # "Break a rule" exercises and capstone
+│   ├── playwright_cheatsheet.md  # Playwright quick reference
+│   └── structure.md              # Project structure explained
+├── testing/
+│   ├── constitution.md           # Rules for humans and AI agents
+│   ├── pytest.ini                # pytest configuration
+│   ├── pages/                    # Page Objects (POM)
+│   │   └── __init__.py
+│   ├── specs/
+│   │   └── TEMPLATE.md           # Spec template
+│   └── tests/                    # pytest test cases
+│       ├── __init__.py
+│       └── requirements.txt      # Python dependencies
 ├── .gitignore
-├── pytest.ini               # pytest configuration
+├── AGENTS.md                     # Instructions for AI coding agents
 └── README.md
 ```
+
+## The spec-driven workflow
+
+1. Read the [constitution](testing/constitution.md).
+2. Copy [the spec template](testing/specs/TEMPLATE.md) to `testing/specs/<component>-test-spec.md` and fill it in. Review it before any code is written.
+3. Implement one pytest function per scenario, named after its ID (e.g. `test_SPEC_LOGIN_001`).
+4. Add checks that enforce the constitution rules (rule 10).
+
+AI agents follow [AGENTS.md](AGENTS.md). Practice exercises are in [docs/class_exercises.md](docs/class_exercises.md).
 
 ## Getting started
 
@@ -63,17 +74,20 @@ source .venv/bin/activate   # On Windows: .venv\Scripts\activate
 ### 3. Install dependencies
 
 ```bash
-pip install -r tests/requirements.txt
-playwright install
+pip install -r testing/tests/requirements.txt
+playwright install chromium firefox webkit
 ```
 
 ### 4. Run the tests
 
+All tests are run from the `testing/` folder:
+
 ```bash
+cd testing
 pytest
 ```
 
-Run with a visible browser (headed mode):
+Every test runs on Chromium, Firefox and WebKit (constitution rule 4). Run with a visible browser (headed mode):
 
 ```bash
 pytest --headed --slowmo 500
@@ -82,7 +96,7 @@ pytest --headed --slowmo 500
 Run a specific test file:
 
 ```bash
-pytest tests/test_login.py
+pytest tests/test_<component>.py
 ```
 
 Run with the HTML report:
@@ -91,26 +105,27 @@ Run with the HTML report:
 pytest --html=report.html --self-contained-html
 ```
 
+> Note: until the first test is added, pytest reports "no tests collected" (exit code 5).
+
 > Note: `pytest-html` is optional. Install it with `pip install pytest-html` if you want HTML reports.
 
 ## Configuration
 
-Default settings live in `utils/config.py`. You can override the base URL with an environment variable:
+Default settings (browser, base URL, tracing, screenshots, markers) live in `testing/pytest.ini`. You can override them on the command line:
 
 ```bash
-BASE_URL=https://www.saucedemo.com pytest
+pytest --base-url https://www.saucedemo.com
 ```
 
 ## Page Object Model (POM)
 
-The POM pattern separates page-specific selectors and actions from test logic.
+All tests use the POM pattern (constitution rule 2), which separates page-specific selectors and actions from test logic.
 
-- `pages/base_page.py` — common methods every page can reuse.
-- `pages/login_page.py` — encapsulates the login page.
-- `pages/inventory_page.py` — encapsulates the inventory page.
-- `tests/conftest.py` — pytest fixtures that provide ready-to-use page objects.
+- `testing/pages/` — one Page Object per page of the application under test.
+- `testing/tests/` — test cases (and fixtures in `conftest.py`) that use those page objects.
+- `testing/specs/` — specs describing what the tests must verify. Specs never contain selectors (constitution rule 3).
 
-This makes tests easier to read, maintain, and update when the UI changes.
+This makes tests easier to read, maintain, and update when the UI changes. See [docs/structure.md](docs/structure.md) for more detail.
 
 ## Demo site
 
